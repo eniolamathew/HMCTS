@@ -1,0 +1,16 @@
+# Use SDK image so VS debugger can attach
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS debug
+WORKDIR /app
+
+# Copy the published app from the build stage of the main Dockerfile
+COPY --from=build /app/build .
+
+# Expose your application ports
+EXPOSE 4000
+EXPOSE 4001
+
+# Expose debug port for VS remote attach
+EXPOSE 5005
+
+# Optional: entrypoint with environment variable for debug
+ENTRYPOINT ["dotnet", "Task.dll"]

@@ -1,84 +1,84 @@
-services:
-  taskDb:
-    container_name: taskDb_container
-    image: postgres:16
-    environment:
-      - POSTGRES_USER=task_user
-      - POSTGRES_PASSWORD=taskDbpass
-      - POSTGRES_DB=task_db
-    volumes:
-      - user_db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user_user -d task_db"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-    networks:
-      - hmcts_network
-    ports:
-      - "5452:5432"
+# services:
+#   taskDb:
+#     container_name: taskDb_container
+#     image: postgres:16
+#     environment:
+#       - POSTGRES_USER=task_user
+#       - POSTGRES_PASSWORD=taskDbpass
+#       - POSTGRES_DB=task_db
+#     volumes:
+#       - user_db_data:/var/lib/postgresql/data
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U user_user -d task_db"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 5
+#     networks:
+#       - hmcts_network
+#     ports:
+#       - "5452:5432"
   
-  task-service:
-    container_name: task_container
-    image: task_image
-    build:
-      context: ./backend/task
-      dockerfile: dockerfile
-    environment:
-      - PORT=7071
-      - DATABASE_HOST=taskDb
-      - DATABASE_PORT=5432
-      - DATABASE_NAME=task_db
-      - DATABASE_USER=task_user
-      - DATABASE_PASSWORD=taskDbpass
-      - DATABASE_URL=postgres://task_user:taskDbpass@taskDb:5432/task_db?sslmode=disable
-    depends_on:
-      taskDb:
-        condition: service_healthy
-    networks:
-      - hmcts_network
-    ports:
-      - "7071:7071"
-    env_file:
-      - ./backend/task/.env  
-    volumes:
-      - ./backend/task/.env:/app/.env
+#   task-service:
+#     container_name: task_container
+#     image: task_image
+#     build:
+#       context: ./backend/task
+#       dockerfile: dockerfile
+#     environment:
+#       - PORT=7071
+#       - DATABASE_HOST=taskDb
+#       - DATABASE_PORT=5432
+#       - DATABASE_NAME=task_db
+#       - DATABASE_USER=task_user
+#       - DATABASE_PASSWORD=taskDbpass
+#       - DATABASE_URL=postgres://task_user:taskDbpass@taskDb:5432/task_db?sslmode=disable
+#     depends_on:
+#       taskDb:
+#         condition: service_healthy
+#     networks:
+#       - hmcts_network
+#     ports:
+#       - "7071:7071"
+#     env_file:
+#       - ./backend/task/.env  
+#     volumes:
+#       - ./backend/task/.env:/app/.env
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: dockerfile
-    ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=production
-    env_file:
-      - ./frontend/.env.production 
-    networks:
-      - hmcts_network
+#   frontend:
+#     build:
+#       context: ./frontend
+#       dockerfile: dockerfile
+#     ports:
+#       - "3000:3000"
+#     environment:
+#       - NODE_ENV=production
+#     env_file:
+#       - ./frontend/.env.production 
+#     networks:
+#       - hmcts_network
   
-  api-gateway:
-    build:
-      context: ./backend/apiGateway
-      dockerfile: Dockerfile
-    image: api_gateway_image
-    container_name: api_gateway_container
-    env_file:
-      - ./backend/apiGateway/.env  
-    environment:
-      - PORT=8080
-      - TASK_SERVICE_URL=http://task_container:7071
-    ports:
-      - "8080:8080"
-    depends_on:
-      - task-service
-    networks:
-      - hmcts_network
+#   api-gateway:
+#     build:
+#       context: ./backend/apiGateway
+#       dockerfile: Dockerfile
+#     image: api_gateway_image
+#     container_name: api_gateway_container
+#     env_file:
+#       - ./backend/apiGateway/.env  
+#     environment:
+#       - PORT=8080
+#       - TASK_SERVICE_URL=http://task_container:7071
+#     ports:
+#       - "8080:8080"
+#     depends_on:
+#       - task-service
+#     networks:
+#       - hmcts_network
 
-networks:
-  hmcts_network:
-    driver: bridge
+# networks:
+#   hmcts_network:
+#     driver: bridge
 
-volumes:
-  user_db_data:
-  generatedimage_db_data:
+# volumes:
+#   user_db_data:
+#   generatedimage_db_data:

@@ -1,0 +1,72 @@
+services:
+  dbmigrationrunner:
+    image: ${DOCKER_REGISTRY-}dbmigrationrunner
+    container_name: dbmigrationrunner
+    build:
+      context: .
+      dockerfile: DbMigrationRunner/Dockerfile
+    volumes:
+    - ./DbMigrationRunner/Scripts/Task:/app/Scripts/TaskService 
+    depends_on:
+      taskDb:
+        condition: service_healthy
+    environment:
+      TaskService_CONN: Host=taskDb;Port=5432;Username=tasks;Password=postgres;Database=task
+    networks:
+      - task_net
+ 
+  taskDb:
+    image: postgres:latest
+    container_name: taskDb
+    environment:
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: task
+    volumes:
+      - task_data:/var/lib/postgresql/data 
+      - ./DbMigrationRunner/Scripts/Task/001_create_roles.sql:/docker-entrypoint-initdb.d/001_create_roles.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasks -d task"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - task_net
+
+  taskservice:
+    image: ${DOCKER_REGISTRY-}taskservice
+    container_name: taskservice
+    build:
+      context: .
+      dockerfile: Task/Dockerfile
+    ports:
+      - "4000:4000"
+      - "4001:4001"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: "http://+:4000"
+      DATABASE_HOST: taskDb
+      DATABASE_PORT: "5432"
+      DATABASE_USER: tasks
+      DATABASE_PASSWORD: postgres
+      DATABASE_NAME: task
+    volumes:
+      - ./DbMigrationRunner/Scripts/Task:/app/Scripts 
+      - ./https:/https:ro
+    networks:
+      - task_net
+    depends_on:
+      dbmigrationrunner:
+        condition: service_completed_successfully
+      taskDb:
+        condition: service_healthy
+
+networks:
+  task_net:
+    driver: bridge
+
+volumes:
+  task_data:

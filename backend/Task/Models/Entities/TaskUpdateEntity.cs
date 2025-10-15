@@ -20,7 +20,7 @@ namespace Task.Models.Entities
         [Column(Name = "status"), NotNull]
         public string Status { get; set; } = string.Empty;
 
-        [Column(Name = "createdate"), NotNull]
+        [Column(Name = "createddate"), NotNull]
         public DateTime CreatedDate { get; set; }
 
         [Column(Name = "isdeleted"), NotNull]

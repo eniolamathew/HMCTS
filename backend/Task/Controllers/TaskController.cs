@@ -37,7 +37,7 @@ namespace Task.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task<ActionResult<ApiResult<TaskDomainEntity>>> GetPlatformById(int id)
+        public async Task<ActionResult<ApiResult<TaskDomainEntity>>> GetTaskById(int id)
         {
             var task = await _taskRepository.GetTaskByIdAsync(id);
 
@@ -67,7 +67,7 @@ namespace Task.Controllers
 
             // Return created platform result with success message
             var result = ApiResultHelper.SuccessResult(addedTask, "Task added successfully", 201);
-            return CreatedAtAction(nameof(GetPlatformById), new { id = addedTask.Id }, result);
+            return CreatedAtAction(nameof(GetTaskById), new { id = addedTask.Id }, result);
         }
 
 
